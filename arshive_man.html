@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آرشیو من • برنامه و گزارش شبانه</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
+        }
+        
+        .tab-button {
+            transition: all 0.2s ease;
+        }
+        
+        .tab-button.active {
+            background-color: #166534;
+            color: white;
+            border-bottom: 3px solid #4ade80;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .study-input {
+            transition: all 0.2s ease;
+        }
+        
+        .study-input:focus {
+            border-color: #4ade80;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.15);
+        }
+        
+        .shamsi-date {
+            font-family: 'Vazirmatn', monospace;
+            direction: ltr;
+            text-align: right;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-x-4">
+                    <div class="flex items-center gap-x-3">
+                        <div class="w-10 h-10 bg-emerald-600 rounded-2xl flex items-center justify-center">
+                            <i class="fas fa-book text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-3xl tracking-tighter">آرشیو من</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-2">
+                    <div onclick="editUserName()" class="flex items-center gap-x-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-3xl cursor-pointer text-sm">
+                        <i class="fas fa-user"></i>
+                        <span id="user-name">نام شما</span>
+                    </div>
+                    
+                    <button onclick="showSettingsModal()" class="flex items-center gap-x-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-3xl text-sm font-medium transition-colors">
+                        <i class="fas fa-cog"></i>
+                        <span class="hidden md:inline">تنظیمات</span>
+                    </button>
+                    
+                    <button onclick="exportAllData()" class="flex items-center gap-x-2 px-5 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-3xl text-sm font-medium transition-colors">
+                        <i class="fas fa-download"></i>
+                        <span class="hidden md:inline">خروجی داده‌ها</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Tabs -->
+    <div class="max-w-screen-2xl mx-auto px-6 pt-6">
+        <div class="flex border-b border-slate-700 mb-6 overflow-x-auto">
+            <button onclick="switchTab(0)" class="tab-button active px-6 py-3 font-semibold flex items-center gap-x-2 whitespace-nowrap" id="tab-0">
+                <i class="fas fa-tasks"></i>
+                <span>برنامه روزانه</span>
+            </button>
+            <button onclick="switchTab(1)" class="tab-button px-6 py-3 font-semibold flex items-center gap-x-2 whitespace-nowrap" id="tab-1">
+                <i class="fas fa-moon"></i>
+                <span>گزارش شبانه</span>
+            </button>
+            <button onclick="switchTab(2)" class="tab-button px-6 py-3 font-semibold flex items-center gap-x-2 whitespace-nowrap" id="tab-2">
+                <i class="fas fa-seedling"></i>
+                <span>عادت‌ها</span>
+            </button>
+            <button onclick="switchTab(3)" class="tab-button px-6 py-3 font-semibold flex items-center gap-x-2 whitespace-nowrap" id="tab-3">
+                <i class="fas fa-calendar-week"></i>
+                <span>برنامه من</span>
+            </button>
+        </div>
+
+        <!-- TAB 0: DAILY PLANNER -->
+        <div id="section-0" class="section active">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-4xl font-extrabold tracking-tighter">برنامه روزانه</h2>
+                    <p class="text-xl text-slate-400">برنامه‌ریزی و یادداشت‌های روزانه</p>
+                </div>
+                <button onclick="addDailyTask()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-3xl font-semibold flex items-center gap-x-2">
+                    <i class="fas fa-plus"></i> <span>افزودن وظیفه</span>
+                </button>
+            </div>
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6">
+                <div class="mb-4">
+                    <input type="text" id="daily-date" value="1405/03/17" class="shamsi-date w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3">
+                </div>
+                <textarea id="daily-notes" rows="4" class="study-input w-full bg-slate-800 border border-slate-700 rounded-3xl p-5 mb-6" placeholder="یادداشت‌های روزانه..."></textarea>
+                <div id="daily-tasks-list" class="space-y-2 mb-4"></div>
+                <div class="flex gap-2">
+                    <input type="text" id="new-task-input" placeholder="وظیفه جدید..." class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3" onkeypress="if(event.key==='Enter') addDailyTask()">
+                    <button onclick="addDailyTask()" class="px-6 bg-emerald-600 hover:bg-emerald-500 rounded-2xl">افزودن</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: NIGHTLY JOURNAL -->
+        <div id="section-1" class="section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-4xl font-extrabold tracking-tighter">گزارش شبانه</h2>
+                    <p class="text-xl text-slate-400">ثبت گزارش هر شب + آپلود فایل (تاریخ شمسی)</p>
+                </div>
+                <button onclick="showNewNightEntry()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-3xl font-semibold flex items-center gap-x-2">
+                    <i class="fas fa-plus"></i> <span>گزارش جدید</span>
+                </button>
+            </div>
+            <div class="flex flex-col lg:flex-row gap-6">
+                <div class="lg:w-80">
+                    <div id="nightly-list" class="bg-slate-900 border border-slate-700 rounded-3xl p-2 max-h-[500px] overflow-y-auto space-y-1"></div>
+                </div>
+                <div class="flex-1">
+                    <div id="nightly-no-selection" class="bg-slate-900 border border-slate-700 rounded-3xl p-8 text-center">
+                        <p class="text-slate-400">یک شب را انتخاب کنید یا گزارش جدید بسازید.</p>
+                    </div>
+                    <div id="nightly-editor" class="hidden bg-slate-900 border border-slate-700 rounded-3xl p-8">
+                        <div class="flex justify-between mb-6">
+                            <div>
+                                <div id="nightly-date-display" class="shamsi-date text-emerald-400 text-sm"></div>
+                                <div id="nightly-title-display" class="text-2xl font-bold"></div>
+                            </div>
+                            <div>
+                                <button onclick="saveNightlyEntry()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-sm font-semibold">ذخیره</button>
+                                <button onclick="deleteNightlyEntry()" class="px-4 py-2 bg-red-900/70 text-red-300 rounded-2xl text-sm">حذف</button>
+                            </div>
+                        </div>
+                        <textarea id="nightly-plan" rows="3" class="study-input w-full bg-slate-800 border border-slate-700 rounded-3xl p-4 mb-4" placeholder="برنامه روزانه"></textarea>
+                        <textarea id="nightly-materials" rows="4" class="study-input w-full bg-slate-800 border border-slate-700 rounded-3xl p-4 mb-4" placeholder="مطالب مطالعه شده"></textarea>
+                        <textarea id="nightly-report" rows="5" class="study-input w-full bg-slate-800 border border-slate-700 rounded-3xl p-4 mb-6" placeholder="گزارش شب"></textarea>
+                        
+                        <div>
+                            <div class="text-sm text-slate-400 mb-2">فایل‌های آپلود شده</div>
+                            <div class="border border-dashed border-slate-600 rounded-3xl p-5 mb-3">
+                                <label class="cursor-pointer block text-center">
+                                    <i class="fas fa-upload text-3xl text-emerald-500 mb-2"></i>
+                                    <span>آپلود فایل</span>
+                                    <input type="file" id="nightly-file-upload" multiple class="hidden" onchange="uploadNightlyFile(event)">
+                                </label>
+                            </div>
+                            <div id="nightly-files-list" class="space-y-2 text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: HABITS -->
+        <div id="section-2" class="section">
+            <div class="mb-8">
+                <h2 class="text-4xl font-extrabold tracking-tighter">عادت‌ها</h2>
+                <p class="text-xl text-slate-400">مدیریت عادت‌های روزانه</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 mb-8">
+                <h3 class="font-bold text-xl mb-4">ایجاد عادت جدید</h3>
+                <div class="flex flex-col md:flex-row gap-3">
+                    <input type="text" id="new-habit-name" placeholder="نام عادت (مثال: ورزش صبحگاهی)" class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3">
+                    <input type="text" id="new-habit-desc" placeholder="توضیح کوتاه" class="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3">
+                    <button onclick="addNewHabit()" class="px-8 bg-emerald-600 hover:bg-emerald-500 rounded-2xl font-semibold">ایجاد عادت</button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-bold text-xl mb-4">عادت‌های فعلی من</h3>
+                <div id="habits-list" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PERSONAL PROGRAM -->
+        <div id="section-3" class="section">
+            <div class="mb-6">
+                <h2 class="text-4xl font-extrabold tracking-tighter">برنامه من (احسان آسایش)</h2>
+                <p class="text-lg text-emerald-400">۱۷ تا ۲۳ خرداد ۱۴۰۵ • برنامه سبک و پایدار</p>
+                <div class="mt-2 text-sm">
+                    میانگین مطالعه روزانه این هفته: <span id="avg-study-hours" class="font-bold text-emerald-400">۴.۵</span> ساعت
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 mb-8">
+                <h3 class="font-bold text-xl mb-4">برنامه دقیق این هفته (تیک بزن + ساعت مطالعه بنویس)</h3>
+                
+                <div class="space-y-4">
+                    <div class="bg-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold">شنبه ۱۷ خرداد</div>
+                                <div class="text-sm text-emerald-400">ریاضی + فیزیک</div>
+                            </div>
+                            <div class="flex items-center gap-x-3">
+                                <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                                <input type="number" placeholder="ساعت" class="w-16 bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 text-sm text-center" onchange="saveWeeklyProgress()">
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-300">ریاضی: دنباله‌ها (متن + ۲۵ تست) • فیزیک: لوله‌های یو شکل (۱۵ تست + تحلیل)</div>
+                    </div>
+
+                    <div class="bg-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold">یکشنبه ۱۸ خرداد</div>
+                                <div class="text-sm text-emerald-400">شیمی + زیست</div>
+                            </div>
+                            <div class="flex items-center gap-x-3">
+                                <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                                <input type="number" placeholder="ساعت" class="w-16 bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 text-sm text-center" onchange="saveWeeklyProgress()">
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-300">شیمی فصل ۳ (متن + ۲۰ تست) • زیست گیاهی (مرور + ۱۵ تست)</div>
+                    </div>
+
+                    <div class="bg-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold">دوشنبه ۱۹ خرداد</div>
+                                <div class="text-sm text-emerald-400">ریاضی + فیزیک</div>
+                            </div>
+                            <div class="flex items-center gap-x-3">
+                                <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                                <input type="number" placeholder="ساعت" class="w-16 bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 text-sm text-center" onchange="saveWeeklyProgress()">
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-300">ریاضی: مثلثات + سینوس/کسینوس (۲۰ تست) • فیزیک: انرژی جنبشی (۱۵ تست)</div>
+                    </div>
+
+                    <div class="bg-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold">سه‌شنبه ۲۰ خرداد</div>
+                                <div class="text-sm text-emerald-400">شیمی + زیست</div>
+                            </div>
+                            <div class="flex items-center gap-x-3">
+                                <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                                <input type="number" placeholder="ساعت" class="w-16 bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 text-sm text-center" onchange="saveWeeklyProgress()">
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-300">شیمی فصل ۳ (۲۰ تست) • زیست گیاهی (۱۰ تست + مرور)</div>
+                    </div>
+
+                    <div class="bg-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold">چهارشنبه ۲۱ خرداد</div>
+                                <div class="text-sm text-emerald-400">ریاضی + فیزیک</div>
+                            </div>
+                            <div class="flex items-center gap-x-3">
+                                <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                                <input type="number" placeholder="ساعت" class="w-16 bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 text-sm text-center" onchange="saveWeeklyProgress()">
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-300">ریاضی: تمرین ترکیبی (۲۵ تست) • فیزیک: فصل ۴ (۲۰ تست)</div>
+                    </div>
+
+                    <div class="bg-slate-800 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold">پنجشنبه ۲۲ خرداد</div>
+                                <div class="text-sm text-emerald-400">روز سبک + مرور</div>
+                            </div>
+                            <div class="flex items-center gap-x-3">
+                                <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                                <input type="number" placeholder="ساعت" class="w-16 bg-slate-700 border border-slate-600 rounded-xl px-2 py-1 text-sm text-center" onchange="saveWeeklyProgress()">
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-300">مرور سریع مطالب هفته + تست‌های عقب‌مانده فیزیک فصل ۱</div>
+                    </div>
+
+                    <div class="bg-emerald-900/20 border border-emerald-600 rounded-2xl p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <div class="font-bold text-emerald-400">جمعه ۲۳ خرداد — روز استراحت کامل</div>
+                                <div class="text-sm">اولویت: کتاب‌خوانی (غیردرسی) • پیاده‌روی • خواب • خانواده</div>
+                            </div>
+                            <input type="checkbox" class="w-5 h-5 accent-emerald-500" onchange="saveWeeklyProgress()">
+                        </div>
+                        <div class="text-xs text-emerald-300">ممنوع: گوشی، اینستاگرام، یوتیوب، بازی</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center text-sm text-slate-400">
+                تیک‌ها و ساعت‌ها خودکار ذخیره می‌شوند. آخر هفته روی «خروجی داده‌ها» کلیک کن و فایل JSON را برای من بفرست تا برنامه بعدی را تنظیم کنم.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let dailyTasks = [];
+        let nightlyEntries = [];
+        let habits = [];
+        let currentNightlyId = null;
+
+        function loadAllData() {
+            dailyTasks = JSON.parse(localStorage.getItem('arshive_daily_tasks')) || [];
+            nightlyEntries = JSON.parse(localStorage.getItem('arshive_nightly_entries')) || [];
+            habits = JSON.parse(localStorage.getItem('arshive_habits')) || [];
+
+            const name = localStorage.getItem('arshive_user_name');
+            if (name) document.getElementById('user-name').textContent = name;
+
+            loadWeeklyProgress();
+        }
+
+        function saveAllData() {
+            localStorage.setItem('arshive_daily_tasks', JSON.stringify(dailyTasks));
+            localStorage.setItem('arshive_nightly_entries', JSON.stringify(nightlyEntries));
+            localStorage.setItem('arshive_habits', JSON.stringify(habits));
+        }
+
+        function switchTab(tabIndex) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(`section-${tabIndex}`).classList.add('active');
+            document.getElementById(`tab-${tabIndex}`).classList.add('active');
+
+            if (tabIndex === 0) renderDailyTasks();
+            if (tabIndex === 1) renderNightlyList();
+            if (tabIndex === 2) renderHabits();
+        }
+
+        function renderDailyTasks() {
+            const container = document.getElementById('daily-tasks-list');
+            if (!container) return;
+            container.innerHTML = '';
+            dailyTasks.forEach((task, index) => {
+                const div = document.createElement('div');
+                div.className = `flex items-center gap-x-3 bg-slate-800 px-4 py-3 rounded-2xl ${task.done ? 'opacity-60' : ''}`;
+                div.innerHTML = `
+                    <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleDailyTask(${index})">
+                    <span class="flex-1 ${task.done ? 'line-through' : ''}">${task.text}</span>
+                    <button onclick="deleteDailyTask(${index})" class="text-red-400">×</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addDailyTask() {
+            const input = document.getElementById('new-task-input');
+            if (!input || !input.value.trim()) return;
+            dailyTasks.push({ text: input.value.trim(), done: false });
+            saveAllData();
+            input.value = '';
+            renderDailyTasks();
+        }
+
+        function toggleDailyTask(index) {
+            dailyTasks[index].done = !dailyTasks[index].done;
+            saveAllData();
+            renderDailyTasks();
+        }
+
+        function deleteDailyTask(index) {
+            dailyTasks.splice(index, 1);
+            saveAllData();
+            renderDailyTasks();
+        }
+
+        function renderNightlyList() {
+            const container = document.getElementById('nightly-list');
+            if (!container) return;
+            container.innerHTML = '';
+            const sorted = [...nightlyEntries].sort((a,b) => b.date.localeCompare(a.date));
+            sorted.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = `px-4 py-3 rounded-2xl cursor-pointer hover:bg-slate-800 ${currentNightlyId === entry.id ? 'bg-emerald-600/20' : ''}`;
+                div.innerHTML = `<div class="font-semibold shamsi-date">${entry.date}</div>`;
+                div.onclick = () => loadNightlyEntry(entry.id);
+                container.appendChild(div);
+            });
+        }
+
+        function showNewNightEntry() {
+            const modal = document.createElement('div');
+            modal.className = `fixed inset-0 bg-black/90 z-[200] flex items-center justify-center p-6`;
+            modal.innerHTML = `
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-8 w-full max-w-md">
+                    <h3 class="text-2xl font-bold mb-6">گزارش شبانه جدید</h3>
+                    <input type="text" id="new-night-date" value="1405/03/17" class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3.5 mb-4 shamsi-date">
+                    <input type="text" id="new-night-title" placeholder="عنوان" class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3.5 mb-6">
+                    <div class="flex gap-3">
+                        <button onclick="createNewNightEntry(this)" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-3xl font-semibold">ایجاد</button>
+                        <button onclick="this.closest('.fixed').remove()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 rounded-3xl">انصراف</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+
+        function createNewNightEntry(btn) {
+            const date = document.getElementById('new-night-date').value.trim();
+            const title = document.getElementById('new-night-title').value.trim() || `گزارش ${date}`;
+            const newEntry = { id: Date.now(), date, title, plan: '', materials: '', report: '', files: [] };
+            nightlyEntries.unshift(newEntry);
+            saveAllData();
+            btn.closest('.fixed').remove();
+            renderNightlyList();
+            loadNightlyEntry(newEntry.id);
+        }
+
+        function loadNightlyEntry(id) {
+            currentNightlyId = id;
+            const entry = nightlyEntries.find(e => e.id === id);
+            if (!entry) return;
+            document.getElementById('nightly-no-selection').classList.add('hidden');
+            document.getElementById('nightly-editor').classList.remove('hidden');
+            document.getElementById('nightly-date-display').textContent = entry.date;
+            document.getElementById('nightly-title-display').textContent = entry.title;
+            document.getElementById('nightly-plan').value = entry.plan || '';
+            document.getElementById('nightly-materials').value = entry.materials || '';
+            document.getElementById('nightly-report').value = entry.report || '';
+            renderNightlyFiles(entry);
+        }
+
+        function saveNightlyEntry() {
+            if (!currentNightlyId) return;
+            const entry = nightlyEntries.find(e => e.id === currentNightlyId);
+            if (!entry) return;
+            entry.plan = document.getElementById('nightly-plan').value;
+            entry.materials = document.getElementById('nightly-materials').value;
+            entry.report = document.getElementById('nightly-report').value;
+            saveAllData();
+            renderNightlyList();
+        }
+
+        function deleteNightlyEntry() {
+            if (!currentNightlyId || !confirm('حذف شود؟')) return;
+            nightlyEntries = nightlyEntries.filter(e => e.id !== currentNightlyId);
+            saveAllData();
+            renderNightlyList();
+            document.getElementById('nightly-editor').classList.add('hidden');
+            document.getElementById('nightly-no-selection').classList.remove('hidden');
+            currentNightlyId = null;
+        }
+
+        function uploadNightlyFile(event) {
+            if (!currentNightlyId) return;
+            const entry = nightlyEntries.find(e => e.id === currentNightlyId);
+            Array.from(event.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (!entry.files) entry.files = [];
+                    entry.files.push({ id: Date.now(), name: file.name, type: file.type, data: e.target.result });
+                    saveAllData();
+                    renderNightlyFiles(entry);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderNightlyFiles(entry) {
+            const container = document.getElementById('nightly-files-list');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!entry.files || entry.files.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400">فایلی آپلود نشده.</div>`;
+                return;
+            }
+            entry.files.forEach((file, idx) => {
+                const div = document.createElement('div');
+                div.className = `flex justify-between bg-slate-800 px-4 py-2 rounded-2xl text-sm`;
+                div.innerHTML = `
+                    <span>${file.name}</span>
+                    <div>
+                        <button onclick="downloadNightlyFile(${entry.id}, ${idx})" class="text-emerald-400 mx-2">دانلود</button>
+                        <button onclick="deleteNightlyFile(${entry.id}, ${idx})" class="text-red-400">حذف</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function downloadNightlyFile(entryId, idx) {
+            const entry = nightlyEntries.find(e => e.id === entryId);
+            if (!entry || !entry.files[idx]) return;
+            const link = document.createElement('a');
+            link.href = entry.files[idx].data;
+            link.download = entry.files[idx].name;
+            link.click();
+        }
+
+        function deleteNightlyFile(entryId, idx) {
+            if (!confirm('حذف فایل؟')) return;
+            const entry = nightlyEntries.find(e => e.id === entryId);
+            entry.files.splice(idx, 1);
+            saveAllData();
+            renderNightlyFiles(entry);
+        }
+
+        function renderHabits() {
+            const container = document.getElementById('habits-list');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            if (habits.length === 0) {
+                container.innerHTML = `<div class="text-sm text-slate-400 px-2">هنوز عادتی اضافه نشده.</div>`;
+                return;
+            }
+            
+            habits.forEach((habit, index) => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between bg-slate-800 px-5 py-4 rounded-2xl`;
+                div.innerHTML = `
+                    <div>
+                        <div class="font-semibold">${habit.name}</div>
+                        <div class="text-xs text-slate-400">${habit.desc || ''}</div>
+                    </div>
+                    <div class="flex items-center gap-x-4">
+                        <label class="flex items-center gap-x-2 text-sm">
+                            <input type="checkbox" ${habit.doneToday ? 'checked' : ''} onchange="toggleHabitToday(${index})">
+                            <span>امروز</span>
+                        </label>
+                        <button onclick="deleteHabit(${index})" class="text-red-400 hover:text-red-500">حذف</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addNewHabit() {
+            const name = document.getElementById('new-habit-name').value.trim();
+            const desc = document.getElementById('new-habit-desc').value.trim();
+            if (!name) return alert('نام عادت را وارد کنید');
+            
+            habits.push({ name, desc, doneToday: false });
+            saveAllData();
+            document.getElementById('new-habit-name').value = '';
+            document.getElementById('new-habit-desc').value = '';
+            renderHabits();
+        }
+
+        function toggleHabitToday(index) {
+            habits[index].doneToday = !habits[index].doneToday;
+            saveAllData();
+            renderHabits();
+        }
+
+        function deleteHabit(index) {
+            if (!confirm('عادت حذف شود؟')) return;
+            habits.splice(index, 1);
+            saveAllData();
+            renderHabits();
+        }
+
+        function saveWeeklyProgress() {
+            const checkboxes = document.querySelectorAll('#section-3 input[type="checkbox"]');
+            const numberInputs = document.querySelectorAll('#section-3 input[type="number"]');
+            
+            const progress = {
+                checks: Array.from(checkboxes).map(cb => cb.checked),
+                hours: Array.from(numberInputs).map(inp => inp.value || '')
+            };
+            
+            localStorage.setItem('arshive_weekly_progress', JSON.stringify(progress));
+            updateAverageHours();
+        }
+
+        function loadWeeklyProgress() {
+            const saved = localStorage.getItem('arshive_weekly_progress');
+            if (!saved) return;
+            
+            const progress = JSON.parse(saved);
+            const checkboxes = document.querySelectorAll('#section-3 input[type="checkbox"]');
+            const numberInputs = document.querySelectorAll('#section-3 input[type="number"]');
+            
+            if (progress.checks) {
+                checkboxes.forEach((cb, i) => {
+                    if (progress.checks[i] !== undefined) cb.checked = progress.checks[i];
+                });
+            }
+            
+            if (progress.hours) {
+                numberInputs.forEach((inp, i) => {
+                    if (progress.hours[i] !== undefined) inp.value = progress.hours[i];
+                });
+            }
+            
+            updateAverageHours();
+        }
+
+        function updateAverageHours() {
+            const inputs = document.querySelectorAll('#section-3 input[type="number"]');
+            let total = 0;
+            let count = 0;
+            
+            inputs.forEach(inp => {
+                if (inp.value) {
+                    total += parseFloat(inp.value);
+                    count++;
+                }
+            });
+            
+            const avg = count > 0 ? (total / count).toFixed(1) : '۰';
+            const avgEl = document.getElementById('avg-study-hours');
+            if (avgEl) avgEl.textContent = avg;
+        }
+
+        function showSettingsModal() {
+            const modal = document.createElement('div');
+            modal.className = `fixed inset-0 bg-black/90 z-[300] flex items-center justify-center p-6`;
+            modal.innerHTML = `
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl p-8 w-full max-w-md">
+                    <h3 class="text-2xl font-bold mb-6">تنظیمات</h3>
+                    <input type="text" id="settings-name" value="${localStorage.getItem('arshive_user_name') || ''}" placeholder="نام شما" class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-5 py-3 mb-6">
+                    
+                    <button onclick="exportAllData()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-3xl font-semibold mb-3 flex items-center justify-center gap-x-2">
+                        <i class="fas fa-download"></i> خروجی داده‌ها (برای ارسال به من)
+                    </button>
+                    
+                    <button onclick="clearAllData()" class="w-full py-3 bg-red-900/70 text-red-300 rounded-3xl text-sm mb-3">پاک کردن همه داده‌ها</button>
+                    
+                    <button onclick="this.closest('.fixed').remove()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 rounded-3xl">بستن</button>
+                </div>`;
+            document.body.appendChild(modal);
+        }
+
+        function clearAllData() {
+            if (!confirm('همه داده‌ها پاک شود؟')) return;
+            localStorage.clear();
+            location.reload();
+        }
+
+        function editUserName() {
+            const current = localStorage.getItem('arshive_user_name') || '';
+            const newName = prompt('نام خود را وارد کنید:', current);
+            if (newName !== null) {
+                localStorage.setItem('arshive_user_name', newName.trim());
+                document.getElementById('user-name').textContent = newName.trim() || 'نام شما';
+            }
+        }
+
+        function exportAllData() {
+            const data = { 
+                dailyTasks, 
+                nightlyEntries, 
+                habits,
+                weeklyProgress: localStorage.getItem('arshive_weekly_progress')
+            };
+            const link = document.createElement('a');
+            link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+            link.download = `arshive_backup_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        function init() {
+            loadAllData();
+            
+            const dailyContainer = document.getElementById('daily-tasks-list');
+            if (dailyContainer) renderDailyTasks();
+            
+            const nightlyContainer = document.getElementById('nightly-list');
+            if (nightlyContainer) renderNightlyList();
+            
+            const habitsContainer = document.getElementById('habits-list');
+            if (habitsContainer) renderHabits();
+            
+            document.getElementById('section-0').classList.add('active');
+            document.getElementById('tab-0').classList.add('active');
+            
+            console.log('%c[آرشیو من] سایت ثابت و بدون مشکل آماده است.', 'color:#4ade80');
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
